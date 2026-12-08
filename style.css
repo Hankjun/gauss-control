@@ -89,3 +89,11 @@ header{display:grid;grid-template-columns:auto 1fr auto;gap:22px}header nav{just
   border-color: var(--orange);
   color: #ff926e;
 }
+
+.footer-social a.social-wordmark {
+  padding-inline: 16px;
+}
+
+.footer-social a.social-wordmark svg {
+  fill: #fff;
+}

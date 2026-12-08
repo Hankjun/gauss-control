@@ -53,3 +53,15 @@
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
+
+.contact-social a.social-wordmark {
+  padding-inline: 16px;
+}
+
+.contact-social a.social-wordmark svg {
+  fill: #000;
+}
+
+.contact-social a.social-wordmark:is(:hover, :focus-visible) svg {
+  fill: #fff;
+}
