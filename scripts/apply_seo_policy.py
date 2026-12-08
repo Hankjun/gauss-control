@@ -1,4 +1,4 @@
-"""Publish canonical metadata and the sitemap for reviewed public pages."""
+"""Publish canonical metadata and the sitemap for public content pages."""
 from pathlib import Path
 from html import unescape
 from html.parser import HTMLParser
@@ -18,6 +18,7 @@ INDEXABLE = {'/', '/about/', '/applications/', '/contact/', '/services/',
              '/applications/automotive/', '/applications/aerospace/',
              '/applications/wind-energy/', '/applications/wire-tube/',
              '/applications/semiconductors/'}
+PUBLIC_SECTIONS = {'knowledge', 'news', 'processes', 'products'}
 LANGUAGES = {'en': '', 'zh-CN': '/zh', 'es': '/es'}
 NS = 'http://www.sitemaps.org/schemas/sitemap/0.9'
 XHTML = 'http://www.w3.org/1999/xhtml'
@@ -33,6 +34,11 @@ def base_route(route):
         if route.startswith(prefix):
             return '/' + route[len(prefix):]
     return route
+
+def indexable_route(route):
+    base = base_route(route)
+    section = base.strip('/').partition('/')[0]
+    return base in INDEXABLE or (base.endswith('/') and section in PUBLIC_SECTIONS)
 
 def html_meta(text, name, content):
     pattern = r'<meta\b(?=[^>]*\bname=[\"\']' + re.escape(name) + r'[\"\'])[^>]*>'
@@ -80,11 +86,14 @@ def enrich_metadata(text, route):
 class Metadata(HTMLParser):
     def __init__(self):
         super().__init__()
+        self.language = None
         self.robots = []
         self.canonical = []
         self.alternates = {}
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag == 'html':
+            self.language = attrs.get('lang')
         if tag == 'meta' and attrs.get('name') == 'robots':
             self.robots.append(attrs.get('content'))
         if tag == 'link' and attrs.get('rel') == 'canonical':
@@ -97,12 +106,13 @@ def apply(root, mode):
     analytics_tag = '<script src="/assets/analytics.js?v=20261115" defer></script>'
     analytics_enabled = mode == 'primary' and (root / 'assets/analytics.js').is_file()
     expected = {PRIMARY + prefix + route for route in INDEXABLE for prefix in LANGUAGES.values()}
-    actual = set()
+    indexable_pages = {}
     pages = [path for path in root.rglob('*.html')
              if not re.fullmatch(r'google[0-9a-f]+\.html', path.name)]
     for path in pages:
         route = page_route(path.relative_to(root))
-        eligible = mode == 'primary' and base_route(route) in INDEXABLE
+        base = base_route(route)
+        eligible = mode == 'primary' and indexable_route(route)
         text = path.read_text()
         text = text.replace(analytics_tag, '')
         if analytics_enabled and path.name == 'index.html':
@@ -122,23 +132,36 @@ def apply(root, mode):
         assert meta.robots == [('index, follow' if eligible else 'noindex, follow')], path
         assert meta.canonical == [PRIMARY + route], path
         if eligible:
-            actual.add(PRIMARY + route)
-            base = base_route(route)
-            for code, prefix in LANGUAGES.items():
-                assert meta.alternates.get(code) == PRIMARY + prefix + base, (path, code)
-            assert meta.alternates.get('x-default') == PRIMARY + base, path
+            url = PRIMARY + route
+            indexable_pages[url] = meta
+            if base in INDEXABLE:
+                for code, prefix in LANGUAGES.items():
+                    assert meta.alternates.get(code) == PRIMARY + prefix + base, (path, code)
+                assert meta.alternates.get('x-default') == PRIMARY + base, path
     if mode == 'primary':
-        assert actual == expected, {'missing': sorted(expected - actual), 'extra': sorted(actual - expected)}
+        assert expected <= indexable_pages.keys(), {'missing': sorted(expected - indexable_pages.keys())}
     else:
-        assert not actual
+        assert not indexable_pages
+
     urls = ET.Element('{' + NS + '}urlset')
-    for route in sorted(INDEXABLE) if mode == 'primary' else []:
-        for _, prefix in LANGUAGES.items():
-            node = ET.SubElement(urls, '{' + NS + '}url')
-            ET.SubElement(node, '{' + NS + '}loc').text = PRIMARY + prefix + route
-            for code, alternate_prefix in LANGUAGES.items():
-                ET.SubElement(node, '{' + XHTML + '}link', {'rel': 'alternate', 'hreflang': code, 'href': PRIMARY + alternate_prefix + route})
-            ET.SubElement(node, '{' + XHTML + '}link', {'rel': 'alternate', 'hreflang': 'x-default', 'href': PRIMARY + route})
+    for url, page in sorted(indexable_pages.items()):
+        node = ET.SubElement(urls, '{' + NS + '}url')
+        ET.SubElement(node, '{' + NS + '}loc').text = url
+        alternates = {}
+        for language, target in page.alternates.items():
+            translated = indexable_pages.get(target)
+            if translated and language == translated.language and translated.alternates.get(page.language) == url:
+                alternates[language] = target
+        # A single-language article can appear in the sitemap without a translation set.
+        if len(alternates) < 2 or alternates.get(page.language) != url:
+            continue
+        default = page.alternates.get('x-default')
+        if default in alternates.values():
+            alternates['x-default'] = default
+        for language, target in alternates.items():
+            ET.SubElement(node, '{' + XHTML + '}link', {
+                'rel': 'alternate', 'hreflang': language, 'href': target,
+            })
     ET.ElementTree(urls).write(root / 'sitemap.xml', encoding='utf-8', xml_declaration=True)
     robots = 'User-agent: *\nAllow: /\n'
     if mode == 'primary':
@@ -147,8 +170,8 @@ def apply(root, mode):
         robots += '\n# Secondary publication. Pages use noindex and canonical URLs on ' + PRIMARY + '/\n'
     (root / 'robots.txt').write_text(robots)
     locs = {n.text for n in ET.parse(root / 'sitemap.xml').findall('.//{' + NS + '}loc')}
-    assert locs == actual
-    print(f'{mode}: verified {len(pages)} HTML files; {len(actual)} indexable URLs; sitemap matches policy.')
+    assert locs == indexable_pages.keys()
+    print(f'{mode}: verified {len(pages)} HTML files; {len(indexable_pages)} indexable URLs; sitemap matches policy.')
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)

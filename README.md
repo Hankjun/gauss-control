@@ -5,13 +5,14 @@ Primary website: https://www.gauss-control.net/
 GitHub Pages publishes the `main` branch root with HTTPS enforced.
 The static files contain English, Chinese and Spanish editions and 22 product videos.
 
-## Staged search indexing
+## Search indexing
 
-Corporate and directory pages and the five application guides are indexable in
-all three site languages. Product details, process details, individual knowledge
-articles, news placeholders and design notes stay `noindex, follow` pending
-editorial review. The sitemap lists the indexable canonical URLs.
-The secondary Sites publication stays noindex and uses the primary domain in canonical tags.
+The primary site's corporate pages, application guides, product pages, process
+guides, technical articles, and news pages allow indexing. The sitemap lists
+their canonical URLs and includes language alternates when the equivalent pages
+exist and link back to each other. Design notes and the error page stay
+`noindex, follow`. The secondary Sites publication uses `noindex` and points
+canonical URLs to the primary domain.
 
 After updating website files, reapply and validate the policy:
 
