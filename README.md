@@ -18,5 +18,8 @@ After updating website files, reapply and validate the policy:
 
     python3 scripts/apply_seo_policy.py . --mode primary
 
+After updating products, processes, applications, or related articles, rebuild
+the contextual links with `python3 scripts/related_links.py .`.
+
 Keep CNAME and relative internal URLs when publishing from GitHub Pages.
 The contact form currently prepares an email draft; it is not an online submission service.
