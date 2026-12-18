@@ -1,0 +1,36 @@
+.product-lead{display:grid;grid-template-columns:55% 45%;background:#192021;color:#fff}
+.product-lead .page-intro{padding:clamp(38px,4vw,72px) 7% clamp(46px,5vw,92px) 8.73%;align-self:center}
+.product-lead .breadcrumb{font-size:.875rem;color:#c4ceca;margin:0 0 clamp(30px,4vw,74px)}
+.product-lead .breadcrumb a:hover{text-decoration:underline}
+.product-lead .eyebrow{font-size:.875rem;color:#dfebe4;letter-spacing:.12em}
+.product-lead h1{font-size:clamp(3rem,5.65vw,6.8rem);margin:20px 0;letter-spacing:-.02em}
+.product-lead .page-intro p{font-size:clamp(1rem,1.22vw,1.28rem);color:#c5cec9;max-width:54ch}
+.product-visual{position:relative;overflow:hidden;background:#fff;min-height:360px;margin:0}
+.product-visual img{position:absolute;inset:0;height:100%;width:100%;object-fit:contain}
+.product-visual:is(.carbmate-18,.nitromate-18,.faa-b,.gs2025-scada) img{transform:scale(1.24)}
+.product-visual.endomate{background:white}
+.product-visual.endomate img{object-fit:contain;object-position:center;max-height:100%}
+.product-visual.nitromate-h2 img{padding:4%}
+.product-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
+.product-lead .btn,.selection .btn{font-size:.94rem;padding:14px 21px;line-height:1.4}
+.product-lead .btn:hover,.selection .btn:hover{background:white;color:#16191b;border-color:#fff}
+.selection{max-width:1560px;grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr);gap:6%;padding-block:clamp(52px,5vw,94px)}
+.selection .prose{width:100%;max-width:none}
+.selection .prose h2{font-size:clamp(2rem,3.2vw,3.3rem);margin:1.2em 0 .55em;line-height:1.12}
+.selection .prose h2:first-child{margin-top:0}
+.selection :is(.spec-table,summary,details p,.aside li,.aside a){font-size:1rem;overflow-wrap:anywhere}
+.selection .spec-table{border-top:1px solid #abb3ae}
+.selection .spec-table th{font-weight:600}
+.selection .aside{padding:clamp(24px,2.5vw,40px);border-top:3px solid var(--orange)}
+.selection .aside h3{font-size:1.85rem;line-height:1.1}
+.selection .aside ul{padding-left:1.15em;margin:0 0 24px}
+.selection .aside li{margin-bottom:.7em}
+.selection .aside li::marker{color:#bf401a}
+.selection .aside .btn{margin:16px 0 24px;text-align:center}
+.selection .aside a:not(.btn):hover{text-decoration:underline}
+.selection .project{display:block;margin-top:32px;border-left:3px solid var(--orange);padding:4px 18px;font-size:1.1rem;text-decoration:none;color:var(--ink)}
+.selection .project small{display:block;font-size:.875rem;color:#535e58;margin-bottom:5px}
+.selection .project:hover{text-decoration:underline}
+.selection + .product-films,.selection + .video-related{padding-top:48px;border-top:1px solid var(--line)}
+@media(max-width:940px){.product-lead{grid-template-columns:1fr 42%}.selection{gap:28px;grid-template-columns:minmax(0,1fr) 275px}.product-visual.endomate{background:white}.product-visual.endomate img{object-fit:contain}}
+@media(max-width:760px){.product-lead,.selection{display:block}.product-lead .page-intro{padding:27px 6% 34px}.product-lead .breadcrumb{margin-bottom:22px}.product-lead h1{margin:15px 0;font-size:clamp(2.35rem,10vw,3.7rem)}.product-lead .eyebrow{letter-spacing:.06em}.product-actions{gap:8px;margin-top:22px}.product-actions .btn{font-size:.875rem;padding:12px 14px}.product-visual{min-height:0;height:clamp(245px,66vw,355px)}.product-visual.endomate img{object-fit:contain}.selection .aside{position:static;margin-top:36px}.selection .spec-table :is(th,td){padding:13px 10px}.selection .spec-table th{width:39%}}

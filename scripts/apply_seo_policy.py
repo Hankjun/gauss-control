@@ -107,6 +107,7 @@ def apply(root, mode):
     analytics_enabled = mode == 'primary' and (root / 'assets/analytics.js').is_file()
     expected = {PRIMARY + prefix + route for route in INDEXABLE for prefix in LANGUAGES.values()}
     indexable_pages = {}
+    revised = {}
     pages = [path for path in root.rglob('*.html')
              if not re.fullmatch(r'google[0-9a-f]+\.html', path.name)]
     for path in pages:
@@ -114,6 +115,10 @@ def apply(root, mode):
         base = base_route(route)
         eligible = mode == 'primary' and indexable_route(route)
         text = path.read_text()
+        if base == '/design-notes/':
+            assert not eligible and 'noindex' in text and 'http-equiv="refresh"' in text
+            continue
+        text = text.replace('<script defer="" src="/assets/analytics.js?v=20261115"></script>', '')
         text = text.replace(analytics_tag, '')
         if analytics_enabled and path.name == 'index.html':
             text = text.replace('<head>', '<head>' + analytics_tag, 1)
@@ -134,6 +139,9 @@ def apply(root, mode):
         if eligible:
             url = PRIMARY + route
             indexable_pages[url] = meta
+            modified = re.search(r'<meta name="last-modified" content="(\d{4}-\d{2}-\d{2})">', text)
+            if modified:
+                revised[url] = modified[1]
             if base in INDEXABLE:
                 for code, prefix in LANGUAGES.items():
                     assert meta.alternates.get(code) == PRIMARY + prefix + base, (path, code)
@@ -147,6 +155,8 @@ def apply(root, mode):
     for url, page in sorted(indexable_pages.items()):
         node = ET.SubElement(urls, '{' + NS + '}url')
         ET.SubElement(node, '{' + NS + '}loc').text = url
+        if url in revised:
+            ET.SubElement(node, '{' + NS + '}lastmod').text = revised[url]
         alternates = {}
         for language, target in page.alternates.items():
             translated = indexable_pages.get(target)

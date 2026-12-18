@@ -10,7 +10,7 @@ The static files contain English, Chinese and Spanish editions and 22 product vi
 The primary site's corporate pages, application guides, product pages, process
 guides, technical articles, and news pages allow indexing. The sitemap lists
 their canonical URLs and includes language alternates when the equivalent pages
-exist and link back to each other. Design notes and the error page stay
+exist and link back to each other. Retired design URLs redirect to About. Those redirects and the error pages stay
 `noindex, follow`. The secondary Sites publication uses `noindex` and points
 canonical URLs to the primary domain.
 
@@ -22,4 +22,4 @@ After updating products, processes, applications, or related articles, rebuild
 the contextual links with `python3 scripts/related_links.py .`.
 
 Keep CNAME and relative internal URLs when publishing from GitHub Pages.
-The contact form currently prepares an email draft; it is not an online submission service.
+The contact form submits to Formspree. Update last-modified on substantial product revisions before regenerating the sitemap.
