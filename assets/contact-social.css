@@ -21,7 +21,8 @@
   margin: 0;
 }
 
-.contact-social a {
+.contact-social a,
+.contact-social .social-pending {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -64,4 +65,9 @@
 
 .contact-social a.social-wordmark:is(:hover, :focus-visible) svg {
   fill: #fff;
+}
+
+.contact-social .social-pending {
+  opacity: .8;
+  cursor: default;
 }

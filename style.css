@@ -70,7 +70,8 @@ header{display:grid;grid-template-columns:auto 1fr auto;gap:22px}header nav{just
   list-style: none;
 }
 
-.footer-social a {
+.footer-social a,
+.footer-social .social-pending {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -96,4 +97,9 @@ header{display:grid;grid-template-columns:auto 1fr auto;gap:22px}header nav{just
 
 .footer-social a.social-wordmark svg {
   fill: #fff;
+}
+
+.footer-social .social-pending {
+  opacity: .8;
+  cursor: default;
 }
